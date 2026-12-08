@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2d8a6">
+  <title>古今對對碰｜穿越六朝找事件</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #432c20;
+      --muted: #78614b;
+      --paper: #fff9eb;
+      --red: #ad342a;
+      --jade: #527262;
+      --gold: #c18b38;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #e7cf9d url("assets/images/ancient-china-map.png") center top / cover fixed no-repeat;
+    }
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background: linear-gradient(180deg, rgba(250, 239, 212, .13), rgba(255, 248, 230, .53) 48%, rgba(247, 236, 209, .70));
+      pointer-events: none;
+    }
+    button { font: inherit; }
+    .page { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 18px 0 42px; }
+    .adventure-back { position: fixed; z-index: 30; top: 12px; left: 12px; padding: 9px 14px; border: 1px solid #a46731; border-radius: 999px; color: #6a381d; background: #fff4d9ee; box-shadow: 0 2px 0 #bf975b; font-weight: 800; text-decoration: none; }
+    .masthead { min-height: 150px; display: grid; place-items: center; text-align: center; }
+    .title-wrap { padding: 10px 36px 14px; }
+    h1 { margin: 0; color: #713522; font-family: "DFKai-SB", "BiauKai", "標楷體", serif; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.2; letter-spacing: .12em; text-shadow: 0 1px #fff4dc, 1px 2px rgba(111, 55, 30, .18); }
+    .subtitle { margin: 8px 0 0; font-size: 1rem; font-weight: 700; color: #604832; letter-spacing: .08em; }
+    .game-shell { padding: 18px; border: 1px solid rgba(132, 92, 46, .42); border-radius: 25px; background: rgba(255, 250, 237, .91); box-shadow: 0 13px 35px rgba(70, 43, 21, .20), inset 0 0 0 5px rgba(223, 194, 137, .21); backdrop-filter: blur(4px); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 15px; }
+    .instructions { margin: 0; color: #634a35; font-size: .98rem; line-height: 1.55; }
+    .instructions strong { color: #8e3425; }
+    .restart { flex: none; padding: 10px 16px; border: 1px solid #a46731; border-radius: 999px; color: #6a381d; background: linear-gradient(#fff4d9,#ead09a); box-shadow: 0 2px 0 #bf975b; font-weight: 800; cursor: pointer; }
+    .restart:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .board { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.75fr); gap: 16px; align-items: start; }
+    .column { min-width: 0; }
+    .section-title { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; font-size: 1.12rem; }
+    .section-title::before { content: ""; width: 6px; height: 1.05em; border-radius: 5px; background: var(--gold); }
+    .section-note { margin: -4px 0 11px 14px; color: var(--muted); font-size: .82rem; }
+    .dynasty-list { display: grid; gap: 8px; }
+    .dynasty {
+      --accent: #8b5d38;
+      position: relative;
+      display: grid;
+      grid-template-columns: 68px minmax(0,1fr) auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 82px;
+      padding: 7px 13px 7px 7px;
+      border: 1px solid rgba(147, 106, 60, .52);
+      border-radius: 15px;
+      background: linear-gradient(110deg, rgba(255,255,255,.83), rgba(247,234,203,.85));
+      box-shadow: 0 2px 5px rgba(90, 62, 33, .08);
+      transition: border-color .16s, background .16s, transform .16s;
+    }
+    .dynasty:nth-child(2) { --accent: #63764d; }
+    .dynasty:nth-child(3) { --accent: #a54c31; }
+    .dynasty:nth-child(4) { --accent: #62778a; }
+    .dynasty:nth-child(5) { --accent: #874334; }
+    .dynasty:nth-child(6) { --accent: #557d7a; }
+    .dynasty.drag-over { border: 2px dashed #b33b2e; background: #fff1d5; transform: scale(1.015); }
+    .dynasty.complete { border-color: #a53d30; background: linear-gradient(115deg, #fff3db, #f4dfbf); }
+    .portrait { width: 68px; height: 68px; object-fit: cover; object-position: center 26%; border: 2px solid rgba(157, 110, 58, .44); border-radius: 50%; background: #f3e5c8; }
+    .dynasty-copy { min-width: 0; }
+    .dynasty-name { display: block; font-family: "DFKai-SB", "BiauKai", "標楷體", serif; color: var(--accent); font-size: 1.18rem; font-weight: 900; letter-spacing: .07em; }
+    .dynasty-period { display: block; margin-top: 3px; color: #79644d; font-size: .76rem; }
+    .score { align-self: end; margin-bottom: 4px; color: #8a7256; font-size: .77rem; white-space: nowrap; }
+    .seal { position: absolute; right: 10px; top: 50%; z-index: 2; display: none; align-items: center; justify-content: center; width: 59px; height: 59px; border: 3px double #b32e24; border-radius: 50%; color: #af2921; background: rgba(255, 244, 221, .80); font-family: "DFKai-SB", "標楷體", serif; font-size: 1rem; font-weight: 900; line-height: 1.12; text-align: center; transform: translateY(-50%) rotate(-13deg); }
+    .dynasty.complete .seal { display: flex; }
+    .dynasty.complete .score { padding-right: 58px; }
+    .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .scroll-card {
+      position: relative;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      padding: 11px 15px 11px 41px;
+      border: 1px solid rgba(166, 126, 72, .66);
+      border-radius: 8px 15px 15px 8px;
+      color: #493728;
+      background: linear-gradient(90deg, #e4c68c 0 13px, #fff5dd 13px, #fffaf0 89%, #edd5a4 100%);
+      box-shadow: 0 3px 7px rgba(84, 57, 29, .12), inset 0 1px rgba(255,255,255,.95);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow .16s, border-color .16s, opacity .18s, transform .16s;
+    }
+    .scroll-card::before { position: absolute; left: 9px; top: 50%; width: 9px; height: 57%; min-height: 36px; content: ""; border: 1px solid rgba(132, 91, 39, .44); border-radius: 9px; background: linear-gradient(90deg,#c49a59,#eed9ae 45%,#c79f60); transform: translateY(-50%); }
+    .scroll-card::after { position: absolute; right: -1px; top: -1px; bottom: -1px; width: 7px; content: ""; border: 1px solid rgba(166,126,72,.56); border-radius: 0 13px 13px 0; background: #dfc187; }
+    .scroll-card:hover, .scroll-card.selected { border-color: #a83c2c; box-shadow: 0 4px 12px rgba(111, 54, 35, .22); transform: translateY(-2px); }
+    .scroll-card.selected { outline: 2px solid rgba(174, 58, 42, .32); }
+    .scroll-card:active { cursor: grabbing; }
+    .scroll-card.matched { min-height: 45px; padding-top: 7px; padding-bottom: 7px; border-color: #9a6a48; color: #6d5945; background: #efe5cf; box-shadow: none; opacity: .77; cursor: default; }
+    .scroll-card.matched::before, .scroll-card.matched::after { opacity: .5; }
+    .scroll-card.matched .event-text { text-decoration: line-through; text-decoration-color: #a04c3d; text-decoration-thickness: 1px; }
+    .event-text { font-size: .9rem; font-weight: 750; line-height: 1.45; }
+    .card-number { position: absolute; left: 21px; top: 5px; color: #98764b; font-size: .63rem; }
+    .status { min-height: 28px; margin: 12px 2px 0; color: #526d56; font-size: .9rem; font-weight: 700; }
+    .status.error { color: #a33b2e; animation: nudge .25s linear 2; }
+    .status.success { color: #376345; }
+    @keyframes nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    .win-banner { display: none; margin-top: 15px; padding: 15px; border: 1px solid #9a6941; border-radius: 14px; color: #693e21; background: linear-gradient(110deg,#f9e6bb,#fff7e4); text-align: center; font-size: 1.2rem; font-weight: 900; }
+    .win-banner.show { display: block; animation: pop .4s ease-out; }
+    @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+    .footer-note { margin: 13px 4px 0; color: #725d47; font-size: .79rem; text-align: center; }
+    .drag-ghost { position: fixed; z-index: 20; width: min(280px, 70vw); min-height: 60px; pointer-events: none; opacity: .96; transform: translate(-50%,-50%) rotate(-2deg); box-shadow: 0 12px 25px rgba(55,35,20,.25); }
+    @media (min-width: 1050px) {
+      .event-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      body { background-attachment: scroll; background-size: auto 520px; background-position: center top; }
+      .page { width: min(100% - 20px, 540px); padding-top: 5px; }
+      .masthead { min-height: 116px; }
+      .title-wrap { padding: 5px 15px 8px; }
+      h1 { font-size: clamp(2rem, 10vw, 2.7rem); }
+      .subtitle { margin-top: 4px; font-size: .85rem; }
+      .game-shell { padding: 12px 10px; border-radius: 19px; }
+      .toolbar { align-items: flex-start; padding: 0 2px 12px; }
+      .instructions { font-size: .88rem; }
+      .restart { padding: 9px 12px; font-size: .85rem; }
+      .board { grid-template-columns: 1fr; gap: 15px; }
+      .dynasty-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+      .dynasty { grid-template-columns: 48px minmax(0,1fr); min-height: 64px; gap: 7px; padding: 6px; }
+      .portrait { width: 48px; height: 48px; }
+      .dynasty-name { font-size: 1rem; }
+      .dynasty-period { font-size: .67rem; }
+      .score { grid-column: 2; align-self: auto; margin: -2px 0 0; font-size: .69rem; }
+      .seal { right: 5px; width: 46px; height: 46px; font-size: .82rem; }
+      .dynasty.complete .score { padding-right: 43px; }
+      .event-grid { grid-template-columns: 1fr; gap: 7px; }
+      .scroll-card { min-height: 57px; padding: 9px 14px 9px 39px; }
+      .event-text { font-size: .89rem; }
+      .scroll-card.matched { min-height: 43px; }
+      .section-title { font-size: 1.05rem; }
+      .section-note { font-size: .77rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <a class="adventure-back" href="../大冒險地圖/index.html">← 回到大地圖</a>
+  <main class="page">
+    <header class="masthead" aria-label="遊戲標題">
+      <div class="title-wrap">
+        <h1>古今對對碰</h1>
+        <p class="subtitle">穿越六朝，找到事件的家！</p>
+      </div>
+    </header>
+
+    <section class="game-shell" aria-label="朝代與歷史事件配對遊戲">
+      <div class="toolbar">
+        <p class="instructions">把右邊的事件卷軸拖到正確朝代，<br class="mobile-break">或先點事件再點朝代來配對。</p>
+        <button class="restart" id="restart" type="button">↻ 重新開始</button>
+      </div>
+      <div class="board">
+        <section class="column" aria-labelledby="dynasty-heading">
+          <h2 class="section-title" id="dynasty-heading">朝代家族</h2>
+          <p class="section-note">每朝有 3 件代表事件</p>
+          <div class="dynasty-list" id="dynasty-list"></div>
+        </section>
+        <section class="column" aria-labelledby="event-heading">
+          <h2 class="section-title" id="event-heading">歷史事件卷軸</h2>
+          <p class="section-note">共 18 張，找出每件事發生在哪一朝</p>
+          <div class="event-grid" id="event-grid" aria-live="polite"></div>
+        </section>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">準備好了嗎？挑一張卷軸，開始穿越！</p>
+      <div class="win-banner" id="win-banner" role="status">🎉 全部配對成功！你已經是六朝小達人！</div>
+    </section>
+    <p class="footer-note">小提示：仔細看看人物服飾，也可以幫你想起朝代喔！</p>
+  </main>
+
+  <script>
+    const dynasties = [
+      { id: "qin", name: "秦朝", period: "前 221－前 206 年", portrait: "qin-portrait.png" },
+      { id: "han", name: "漢朝", period: "前 202－西元 220 年", portrait: "han-portrait.png" },
+      { id: "tang", name: "唐朝", period: "618－907 年", portrait: "tang-portrait.png" },
+      { id: "song", name: "宋朝", period: "960－1279 年", portrait: "song-portrait.png" },
+      { id: "ming", name: "明朝", period: "1368－1644 年", portrait: "ming-portrait.png" },
+      { id: "qing", name: "清朝", period: "1636－1912 年", portrait: "qing-portrait.png" }
+    ];
+    const events = [
+      { dynasty: "qin", text: "秦始皇統一六國，建立秦朝" },
+      { dynasty: "qin", text: "統一文字、貨幣與度量衡" },
+      { dynasty: "qin", text: "連接並修築北方長城" },
+      { dynasty: "han", text: "張騫出使西域，開拓交流之路" },
+      { dynasty: "han", text: "蔡倫改良造紙術" },
+      { dynasty: "han", text: "漢武帝推行「罷黜百家，獨尊儒術」" },
+      { dynasty: "tang", text: "唐太宗開創「貞觀之治」" },
+      { dynasty: "tang", text: "玄奘前往天竺求取佛經" },
+      { dynasty: "tang", text: "詩人李白、杜甫留下許多名作" },
+      { dynasty: "song", text: "畢昇發明活字印刷術" },
+      { dynasty: "song", text: "指南針應用於航海" },
+      { dynasty: "song", text: "火藥武器用於軍事作戰" },
+      { dynasty: "ming", text: "鄭和七次下西洋" },
+      { dynasty: "ming", text: "北京紫禁城建成" },
+      { dynasty: "ming", text: "大規模修築明長城" },
+      { dynasty: "qing", text: "康熙帝平定三藩之亂" },
+      { dynasty: "qing", text: "清朝在臺灣設立臺灣府" },
+      { dynasty: "qing", text: "編纂大型叢書《四庫全書》" }
+    ];
+
+    const dynastyList = document.querySelector("#dynasty-list");
+    const eventGrid = document.querySelector("#event-grid");
+    const status = document.querySelector("#status");
+    const winBanner = document.querySelector("#win-banner");
+    let selectedEvent = null;
+    let drag = null;
+    let dragged = false;
+    let matchedCount = 0;
+    let shuffledEvents = [];
+
+    function awardAdventureCertificate(id) {
+      try { const key = "greatAdventure.v1", saved = JSON.parse(localStorage.getItem(key) || "{}"), certificates = Array.isArray(saved.certificates) ? saved.certificates : []; if (!certificates.includes(id)) certificates.push(id); localStorage.setItem(key, JSON.stringify({ ...saved, startedAt: saved.startedAt || Date.now(), certificates })); } catch (_) {}
+      if (window.opener && !window.opener.closed) window.opener.postMessage({ type: "adventure-certificate", id }, "*");
+    }
+
+    function shuffle(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function render() {
+      dynastyList.innerHTML = "";
+      dynasties.forEach((dynasty) => {
+        const target = document.createElement("div");
+        target.className = "dynasty";
+        target.dataset.dynasty = dynasty.id;
+        target.setAttribute("role", "button");
+        target.setAttribute("tabindex", "0");
+        target.setAttribute("aria-label", `${dynasty.name}，放下事件或點擊來配對`);
+        target.innerHTML = `<img class="portrait" src="assets/images/${dynasty.portrait}" alt="${dynasty.name}代表人物插圖"><span class="dynasty-copy"><span class="dynasty-name">${dynasty.name}</span><span class="dynasty-period">${dynasty.period}</span></span><span class="score" data-score="${dynasty.id}">0 / 3 件</span><span class="seal" aria-hidden="true">配對<br>成功</span>`;
+        target.addEventListener("click", () => {
+          if (selectedEvent) tryMatch(selectedEvent, dynasty.id);
+        });
+        target.addEventListener("keydown", (event) => {
+          if (selectedEvent && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            tryMatch(selectedEvent, dynasty.id);
+          }
+        });
+        dynastyList.append(target);
+      });
+
+      eventGrid.innerHTML = "";
+      shuffledEvents.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "scroll-card";
+        card.dataset.event = String(item.index);
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `事件卷軸：${item.text}。可拖曳或點擊選取`);
+        card.innerHTML = `<span class="card-number">卷 ${String(index + 1).padStart(2, "0")}</span><span class="event-text">${item.text}</span>`;
+        card.addEventListener("click", () => {
+          if (dragged) { dragged = false; return; }
+          if (card.classList.contains("matched")) return;
+          document.querySelectorAll(".scroll-card.selected").forEach(el => el.classList.remove("selected"));
+          selectedEvent = item.index;
+          card.classList.add("selected");
+          say("已選好事件，現在點選左邊正確的朝代。", "");
+        });
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            card.click();
+          }
+        });
+        card.addEventListener("pointerdown", (event) => startDrag(event, card, item.index));
+        eventGrid.append(card);
+      });
+    }
+
+    function say(message, tone) {
+      status.textContent = message;
+      status.className = `status${tone ? ` ${tone}` : ""}`;
+    }
+
+    function tryMatch(eventIndex, dynastyId) {
+      const event = events[eventIndex];
+      const card = document.querySelector(`[data-event="${eventIndex}"]`);
+      const target = document.querySelector(`[data-dynasty="${dynastyId}"]`);
+      if (!event || !card || card.classList.contains("matched")) return;
+      if (event.dynasty !== dynastyId) {
+        card.classList.remove("selected");
+        target.classList.remove("drag-over");
+        selectedEvent = null;
+        say("哎呀，這件事不是發生在這一朝，再找找看！", "error");
+        card.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}], {duration:220});
+        return;
+      }
+      card.classList.remove("selected");
+      card.classList.add("matched");
+      card.setAttribute("aria-disabled", "true");
+      selectedEvent = null;
+      matchedCount++;
+      const count = document.querySelectorAll(`.scroll-card.matched`).length;
+      const dynastyCount = events.filter(entry => entry.dynasty === dynastyId && document.querySelector(`[data-event="${events.indexOf(entry)}"]`)?.classList.contains("matched")).length;
+      document.querySelector(`[data-score="${dynastyId}"]`).textContent = `${dynastyCount} / 3 件`;
+      if (dynastyCount === 3) {
+        target.classList.add("complete");
+        target.setAttribute("aria-label", `${dynasties.find(d => d.id === dynastyId).name}，三件事件全數配對成功`);
+      }
+      say(`答對了！${event.text}，配對正確。`, "success");
+      if (count === 18 || matchedCount === events.length) {
+        winBanner.classList.add("show");
+        awardAdventureCertificate("dynasty");
+        say("太厲害了，六個朝代的事件都找到了！", "success");
+      }
+    }
+
+    function startDrag(event, card, eventIndex) {
+      if (event.button !== 0 || card.classList.contains("matched")) return;
+      event.preventDefault();
+      selectedEvent = eventIndex;
+      dragged = false;
+      const rect = card.getBoundingClientRect();
+      const ghost = card.cloneNode(true);
+      ghost.classList.add("drag-ghost");
+      document.body.append(ghost);
+      drag = { card, eventIndex, ghost, startX: event.clientX, startY: event.clientY, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, pointerId: event.pointerId };
+      card.setPointerCapture(event.pointerId);
+      moveDrag(event);
+    }
+
+    function moveDrag(event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6) dragged = true;
+      drag.ghost.style.left = `${event.clientX - drag.offsetX + drag.ghost.offsetWidth / 2}px`;
+      drag.ghost.style.top = `${event.clientY - drag.offsetY + drag.ghost.offsetHeight / 2}px`;
+      const under = document.elementFromPoint(event.clientX, event.clientY)?.closest(".dynasty");
+      document.querySelectorAll(".dynasty.drag-over").forEach(el => el.classList.remove("drag-over"));
+      if (under) under.classList.add("drag-over");
+    }
+
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const under = document.elementFromPoint(event.clientX, event.clientY)?.closest(".dynasty");
+      const eventIndex = drag.eventIndex;
+      drag.ghost.remove();
+      document.querySelectorAll(".dynasty.drag-over").forEach(el => el.classList.remove("drag-over"));
+      drag = null;
+      if (under && dragged) {
+        tryMatch(eventIndex, under.dataset.dynasty);
+        setTimeout(() => { dragged = false; }, 0);
+      } else if (dragged) {
+        selectedEvent = null;
+        setTimeout(() => { dragged = false; }, 0);
+        say("把卷軸放到左邊一個朝代，就能檢查看看。", "");
+      }
+    }
+
+    document.addEventListener("pointermove", moveDrag);
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
+
+    function restart() {
+      matchedCount = 0;
+      selectedEvent = null;
+      dragged = false;
+      if (drag) { drag.ghost.remove(); drag = null; }
+      shuffledEvents = shuffle(events.map((event, index) => ({...event, index})));
+      winBanner.classList.remove("show");
+      say("準備好了嗎？挑一張卷軸，開始穿越！", "");
+      render();
+    }
+
+    document.querySelector("#restart").addEventListener("click", restart);
+    restart();
+  </script>
+</body>
+</html>

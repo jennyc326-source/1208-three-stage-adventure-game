@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4ead4">
+<title>成語填字｜書齋闖關</title>
+<style>
+:root{--ink:#342b26;--muted:#716357;--red:#b84432;--jade:#718775;--paper:#fffaf0;--line:#d8c8aa}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;background:#eadcc1 url("assets/images/scholars-study.png") center/cover fixed no-repeat}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(245,233,209,.18),rgba(255,250,240,.35) 25%,rgba(255,250,240,.35) 75%,rgba(245,233,209,.12));pointer-events:none}
+button{font:inherit;color:inherit}
+.adventure-back{position:fixed;z-index:30;top:12px;left:12px;padding:9px 14px;border:1px solid #b99d73;border-radius:999px;color:#5b4833;background:#fffaf0ee;text-decoration:none;font:700 14px "Microsoft JhengHei",sans-serif;box-shadow:0 3px 0 #d6c4a5}
+.page{position:relative;max-width:980px;margin:0 auto;padding:24px 22px 36px}
+header{text-align:center;margin:0 auto 18px}
+.plaque{display:inline-block;min-width:min(520px,95%);padding:10px 42px 12px;background:linear-gradient(#d3b889,#e8d4ac 18%,#ddc59a);border:4px double #886342;border-radius:14px 14px 24px 24px;box-shadow:0 5px 12px #55381e55,inset 0 0 0 4px #f1dfbd}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:.18em;margin:0;color:#473323;text-shadow:0 1px #fff1d7}
+.subtitle{font-size:14px;margin:3px 0 0;color:#70573d;letter-spacing:.12em}
+main{max-width:760px;margin:auto}
+.game-panel{background:rgba(255,250,239,.93);border:1px solid #c6ad83;border-radius:22px;padding:20px clamp(14px,4vw,32px) 24px;box-shadow:0 12px 30px #4a311c33;backdrop-filter:blur(2px);position:relative}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#6a5846;font-weight:700;font-size:14px}
+.pill{padding:6px 12px;border:1px solid #d8c7a6;border-radius:999px;background:#f4ead5}
+.progress{height:8px;border-radius:99px;background:#e9ddc6;margin:14px 0 20px;overflow:hidden}
+.progress>span{display:block;height:100%;background:linear-gradient(90deg,#718775,#a3a66f);border-radius:99px;transition:width .3s}
+.instruction{text-align:center;font-size:14px;color:var(--muted);margin:0 0 10px}
+.phrase{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:10px auto 8px;font-size:clamp(25px,6.5vw,39px);font-weight:800;letter-spacing:.06em;min-height:60px}
+.char{display:inline-grid;place-items:center;width:clamp(48px,12vw,65px);height:clamp(52px,13vw,70px);border-radius:8px;color:#493c2f}
+.blank{position:relative;border:2px solid #9c8665;background-color:#fff9e9;background-image:linear-gradient(90deg,transparent calc(50% - .5px),#d2c4a8 50%,transparent calc(50% + .5px)),linear-gradient(transparent calc(50% - .5px),#d2c4a8 50%,transparent calc(50% + .5px)),linear-gradient(45deg,transparent calc(50% - .5px),#e4d8c4 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),#e4d8c4 50%,transparent calc(50% + .5px));box-shadow:inset 0 0 0 3px #fff9ed;transition:transform .16s,background-color .16s}
+.blank.over{transform:scale(1.06);background-color:#e8efdf}
+.blank.filled{border-color:#788c72;background-color:#f0f5e8}
+.blank.locked{border-color:#b94332;color:#b94332}
+.stamp{position:absolute;inset:3px;border:3px solid #bb4433;color:#bb4433;display:grid;place-items:center;font-size:18px;letter-spacing:.08em;transform:rotate(-12deg);font-weight:900;opacity:.93;pointer-events:none}
+.sentence-hint{min-height:25px;text-align:center;color:#8d4c3e;font-size:14px;font-weight:700}
+.tray{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;min-height:62px;margin:14px auto 12px}
+.tile{touch-action:none;user-select:none;cursor:grab;width:52px;height:56px;display:grid;place-items:center;background:linear-gradient(145deg,#fffdf6,#f0e3c8);border:1px solid #c9b690;border-radius:5px 8px 6px 4px;box-shadow:2px 3px 0 #d0bd99,0 5px 8px #634b2d1c;font-size:25px;font-weight:800;position:relative;transform:rotate(var(--tilt,-2deg));transition:box-shadow .15s,transform .15s;touch-action:none}
+.tile:before{content:"";position:absolute;inset:4px;border:1px dashed #d9c9a9;border-radius:4px;pointer-events:none}
+.tile:hover{transform:translateY(-3px) rotate(0);box-shadow:2px 5px 0 #d0bd99}
+.tile.dragging{opacity:.35}
+.tile.used{visibility:hidden;pointer-events:none}
+.drag-ghost{position:fixed;z-index:1000;pointer-events:none;opacity:.93;transform:scale(1.08) rotate(2deg);box-shadow:0 8px 20px #49331f55}
+.tile.disabled{cursor:default;filter:saturate(.5)}
+.definition{max-width:560px;margin:14px auto 0;text-align:center;line-height:1.75;background:#f4ead7;border-left:4px solid #a87e53;padding:10px 14px;border-radius:3px 10px 10px 3px}
+.definition strong{color:#6c5035}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.action{border:1px solid #73583b;border-radius:999px;background:#6e7f67;color:white;padding:10px 24px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #53634e;transition:transform .15s,filter .15s}
+.action:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.action.secondary{background:#f9f1e1;color:#5b4833;border-color:#b99d73;box-shadow:0 3px 0 #d6c4a5}
+.action:focus-visible,.tile:focus-visible{outline:3px solid #b64a37;outline-offset:3px}
+.result{text-align:center;padding:12px 4px}
+.result-seal{display:inline-grid;place-items:center;width:88px;height:88px;border:5px double #b84432;color:#b84432;transform:rotate(-8deg);font-weight:900;font-size:22px;letter-spacing:.1em;margin:4px 0 14px}
+.result h2{font-size:29px;margin:4px}
+.score{font-size:20px;font-weight:800;color:#5d735a}
+.review{margin:20px auto 0;max-width:580px;text-align:left}
+.review details{background:#f6eddc;border:1px solid #ddceb2;border-radius:10px;padding:8px 12px;margin:7px 0}
+.review summary{cursor:pointer;font-weight:800}
+.review p{margin:8px 0;color:#645448}
+.hidden{display:none!important}
+footer{text-align:center;color:#6d5943;font-size:12px;margin-top:13px}
+@media(max-width:600px){.page{padding:14px 12px 24px}.plaque{padding:8px 20px}.game-panel{padding:16px 13px 20px;border-radius:17px}.topline{font-size:12px}.pill{padding:5px 9px}.phrase{gap:5px}.tray{gap:8px}.tile{width:48px;height:52px}.definition{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="adventure-back" href="../大冒險地圖/index.html">← 回到大地圖</a>
+<div class="page">
+<header><div class="plaque"><h1>成語填字</h1><p class="subtitle">書齋闖關・動動手，學成語</p></div></header>
+<main><section class="game-panel" id="game" aria-live="polite"></section></main>
+<footer>拖曳紙字卡放進米字格；手機上也能用手指拖動。</footer>
+</div>
+<script>
+"use strict";
+const bank=[
+ {idiom:"畫蛇添足", meaning:"比喻做了多餘的事，反而不恰當。", blanks:[1,2]},
+ {idiom:"守株待兔", meaning:"比喻不主動努力，妄想靠僥倖得到收穫。", blanks:[1,2]},
+ {idiom:"亡羊補牢", meaning:"比喻出了差錯後及時補救，還來得及。", blanks:[1,2]},
+ {idiom:"掩耳盜鈴", meaning:"比喻自己欺騙自己，明明掩飾不了卻硬要掩飾。", blanks:[1,2]},
+ {idiom:"刻舟求劍", meaning:"比喻拘泥固執，不知道情況已經改變。", blanks:[1,2]},
+ {idiom:"井底之蛙", meaning:"比喻見識狹窄、眼光短淺的人。", blanks:[1,2]},
+ {idiom:"狐假虎威", meaning:"比喻倚仗別人的權勢來欺壓或嚇唬人。", blanks:[1,2]},
+ {idiom:"一鳴驚人", meaning:"比喻平時默默無聞，突然做出令人驚訝的成績。", blanks:[1,2]},
+ {idiom:"杯弓蛇影", meaning:"比喻疑神疑鬼，因錯覺而自我驚擾。", blanks:[1,2]},
+ {idiom:"胸有成竹", meaning:"比喻做事之前已有完整的計畫和把握。", blanks:[1,2]}
+];
+const distractors=[..."天地風雨山水日月花鳥魚雲"];
+const game=document.querySelector("#game");
+let round=0,questions=[],score=0,attempts=0,current=null,drag=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function awardAdventureCertificate(id){try{const key="greatAdventure.v1",saved=JSON.parse(localStorage.getItem(key)||"{}"),certificates=Array.isArray(saved.certificates)?saved.certificates:[];if(!certificates.includes(id))certificates.push(id);localStorage.setItem(key,JSON.stringify({...saved,startedAt:saved.startedAt||Date.now(),certificates}))}catch(_){}if(window.opener&&!window.opener.closed)window.opener.postMessage({type:"adventure-certificate",id},"*")}
+function start(){questions=shuffle([...bank]).slice(0,5);round=0;score=0;attempts=0;showQuestion()}
+function showQuestion(){
+ if(round>=questions.length){showResult();return}
+ const q=questions[round],chars=[...q.idiom],answers=q.blanks.map(i=>chars[i]);current={q,answers,slots:[null,null],locked:false};
+ const need=new Set(answers);let wrong=shuffle(distractors.filter(c=>!need.has(c))).slice(0,4);
+ let cards=shuffle([...answers,...wrong]).map((char,i)=>({id:"c"+round+"-"+i,char,source:"tray"}));
+ current.cards=cards;
+ game.innerHTML='<div class="topline"><span class="pill">第 '+(round+1)+' / 5 題</span><span class="pill">答對 '+score+' 題</span><span class="pill">本輪挑戰</span></div><div class="progress"><span style="width:'+round/5*100+'%"></span></div><p class="instruction">把兩張正確字卡依序放進空格</p><div class="phrase" id="phrase"></div><div class="sentence-hint" id="hint" aria-live="assertive">選好字卡，開始填字！</div><div class="tray" id="tray" aria-label="可拖曳字卡"></div><div id="after" class="hidden"></div><div class="actions"><button class="action secondary" id="reset">清空重來</button></div>';
+ const phrase=document.querySelector("#phrase");
+ chars.forEach((ch,i)=>{if(q.blanks.includes(i)){let n=q.blanks.indexOf(i),slot=document.createElement("div");slot.className="char blank";slot.dataset.slot=n;slot.setAttribute("aria-label","第"+(n+1)+"個空格");phrase.append(slot)}else{let s=document.createElement("span");s.className="char";s.textContent=ch;phrase.append(s)}});
+ cards.forEach((c,i)=>{const el=document.createElement("div");el.className="tile";el.textContent=c.char;el.dataset.id=c.id;el.style.setProperty("--tilt",((i%3)-1)*2+"deg");el.setAttribute("role","button");el.setAttribute("aria-label","字卡 "+c.char+"，拖曳到填空格");document.querySelector("#tray").append(el)});
+ document.querySelector("#reset").onclick=resetAttempt;
+ wirePointer();
+}
+function wirePointer(){document.querySelectorAll(".tile").forEach(el=>el.addEventListener("pointerdown",beginDrag));document.querySelectorAll(".blank").forEach(el=>{el.addEventListener("pointerup",()=>{if(drag)dropTo(el)});el.addEventListener("pointerenter",()=>{if(drag)el.classList.add("over")});el.addEventListener("pointerleave",()=>el.classList.remove("over"))})}
+function beginDrag(e){if(current.locked)return;const el=e.currentTarget;if(el.classList.contains("used")){const slot=el.closest(".blank");if(slot){returnToTray(slot.dataset.slot)}return}e.preventDefault();const rect=el.getBoundingClientRect();drag={id:el.dataset.id,el,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,pointerId:e.pointerId};el.classList.add("dragging");const ghost=el.cloneNode(true);ghost.className="tile drag-ghost";ghost.style.width=rect.width+"px";ghost.style.height=rect.height+"px";document.body.append(ghost);drag.ghost=ghost;moveGhost(e);window.addEventListener("pointermove",moveGhost,{passive:false});window.addEventListener("pointerup",endDrag,{once:true});window.addEventListener("pointercancel",cancelDrag,{once:true})}
+function moveGhost(e){if(!drag)return;e.preventDefault();drag.ghost.style.left=(e.clientX-drag.offsetX)+"px";drag.ghost.style.top=(e.clientY-drag.offsetY)+"px";const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".blank");document.querySelectorAll(".blank").forEach(s=>s.classList.toggle("over",s===target))}
+function endDrag(e){if(!drag)return;const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest(".blank");if(slot)dropTo(slot);cleanupDrag()}
+function cancelDrag(){cleanupDrag()}
+function cleanupDrag(){if(!drag)return;drag.el.classList.remove("dragging");drag.ghost.remove();document.querySelectorAll(".blank").forEach(s=>s.classList.remove("over"));window.removeEventListener("pointermove",moveGhost);drag=null}
+function dropTo(slot){if(!drag||current.locked)return;const n=Number(slot.dataset.slot);if(current.slots[n])return;const card=current.cards.find(c=>c.id===drag.id);if(!card)return;current.slots[n]=card;card.source="slot"+n;slot.textContent=card.char;slot.classList.add("filled");document.querySelector('[data-id="'+card.id+'"]').classList.add("used");if(current.slots.every(Boolean))checkAnswer()}
+function returnToTray(n){if(current.locked)return;const card=current.slots[n];if(!card)return;current.slots[n]=null;card.source="tray";const slot=document.querySelector('.blank[data-slot="'+n+'"]');slot.textContent="";slot.classList.remove("filled");document.querySelector('[data-id="'+card.id+'"]').classList.remove("used")}
+function checkAnswer(){attempts++;const correct=current.slots.every((c,i)=>c.char===current.answers[i]);const hint=document.querySelector("#hint");if(correct){score++;current.locked=true;document.querySelectorAll(".blank").forEach(s=>{s.classList.add("locked");let stamp=document.createElement("span");stamp.className="stamp";stamp.textContent="答對";s.append(stamp)});hint.textContent="好眼力！答案正確，紅章蓋好了。";document.querySelector("#tray").querySelectorAll(".tile").forEach(t=>t.classList.add("disabled"));const after=document.querySelector("#after");after.className="definition";after.innerHTML="<strong>"+current.q.idiom+"</strong>："+current.q.meaning;document.querySelector(".actions").innerHTML='<button class="action" id="next">'+(round===4?"看本次成績":"下一題")+"</button>";document.querySelector("#next").onclick=()=>{round++;showQuestion()}}else{hint.textContent="再想一想，字卡已退回，試試看哪個字放錯了。";document.querySelectorAll(".blank").forEach((s,i)=>{s.classList.remove("filled");s.textContent="";current.slots[i].source="tray"});current.slots=[null,null];document.querySelectorAll(".tile").forEach(t=>t.classList.remove("used"));const phrase=document.querySelector("#phrase");phrase.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:240})}}
+function resetAttempt(){if(current.locked)return;current.slots=[null,null];current.cards.forEach(c=>c.source="tray");document.querySelectorAll(".blank").forEach(s=>{s.textContent="";s.classList.remove("filled")});document.querySelectorAll(".tile").forEach(t=>t.classList.remove("used"));document.querySelector("#hint").textContent="已清空，重新挑選字卡吧。"}
+function showResult(){awardAdventureCertificate("idiom");game.innerHTML='<div class="result"><div class="result-seal">闖關<br>完成</div><h2>書齋小秀才</h2><p class="score">答對 '+score+' / 5 題</p><p>完成了 '+attempts+' 次填字挑戰，繼續累積你的成語功力！</p><div class="review"><h3>本次成語小抄</h3>'+questions.map(q=>'<details><summary>'+q.idiom+'</summary><p>'+q.meaning+'</p></details>').join("")+'</div><div class="actions"><button class="action" id="again">重新開始</button></div></div>';document.querySelector("#again").onclick=start}
+start();
+</script>
+</body>
+</html>

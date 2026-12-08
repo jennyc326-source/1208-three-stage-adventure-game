@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21104c">
+  <title>勇者試煉｜星際魔法 RPG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topline">
+      <a class="adventure-back" href="../大冒險地圖/index.html">← 回到大地圖</a>
+      <div class="brand-mark">✦ 星際冒險 ✦</div>
+      <div class="top-note">UNIT 5 · BUSINESS CUSTOMS &amp; ETIQUETTE</div>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">♪ 音效：關</button>
+    </header>
+
+    <section id="title-screen" class="screen title-screen" aria-labelledby="game-title">
+      <div class="title-scene">
+        <div class="title-plate"><p class="eyebrow">MAGICIAN'S QUEST</p><h1 id="game-title">勇者試煉</h1><p class="title-sub">知識，就是最強的魔法！</p></div>
+        <div class="sprite mage title-mage" role="img" aria-label="紫袍魔法師"></div>
+        <div class="sparkle s1">✦</div><div class="sparkle s2">✧</div><div class="sparkle s3">✦</div>
+      </div>
+      <div class="title-copy">
+        <div class="intro-badge">📜 30 題商務禮儀試煉</div>
+        <p>化身 100 HP 的魔法師，依序迎戰五位星際對手！<br>答對出擊賺金幣，答錯小心受到反擊。</p>
+        <div class="monster-line" aria-label="五位對手"><span class="sprite mini m1"></span><span class="sprite mini m2"></span><span class="sprite mini m3"></span><span class="sprite mini m4"></span><span class="sprite mini m5"></span></div>
+        <button id="start-btn" class="primary-btn" type="button">開始試煉 <span>➜</span></button>
+        <small>五關 × 每關六題　・　答題順序與選項皆會打亂</small>
+      </div>
+    </section>
+
+    <section id="battle-screen" class="screen battle-screen hidden" aria-label="戰鬥畫面">
+      <div class="hud">
+        <div class="hud-stat"><span class="stat-icon">💜</span><div><small>魔法師 HP</small><strong id="hp-value">100 / 100</strong><div class="meter"><i id="hp-meter"></i></div></div></div>
+        <div class="hud-stat coin-stat"><span class="stat-icon">🪙</span><div><small>金幣</small><strong id="coin-value">0</strong></div></div>
+        <div class="hud-stat score-stat"><span class="stat-icon">✦</span><div><small>答對</small><strong id="score-value">0 / 30</strong></div></div>
+        <button class="quiet-btn" id="quit-btn" type="button">回標題</button>
+      </div>
+      <div class="progress-row"><div class="stage-label" id="stage-label">第 1 關</div><div class="stage-dots" id="stage-dots"></div><div class="question-count" id="question-count">第 1 / 6 題</div></div>
+      <div class="arena" id="arena">
+        <div class="arena-wash"></div>
+        <div class="enemy-info"><div><span class="foe-kicker">本關對手</span><h2 id="enemy-name">小隕石</h2></div><div class="foe-hp-wrap"><span>對手體力</span><div class="foe-meter"><i id="foe-meter"></i></div></div></div>
+        <div id="enemy-sprite" class="sprite enemy-sprite m1" role="img" aria-label="關卡怪物"></div>
+        <div id="hero-sprite" class="sprite mage battle-mage" role="img" aria-label="魔法師"></div>
+        <div id="battle-bubble" class="battle-bubble" aria-live="polite">準備好展現你的商務禮儀知識了嗎？</div>
+      </div>
+      <div class="quiz-card">
+        <div class="question-meta"><span>📖 商務情境</span><span id="source-id">題庫第 1 題</span></div>
+        <h3 id="question-text"></h3>
+        <div id="options" class="options-grid"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+        <button id="next-btn" class="primary-btn next-btn hidden" type="button">繼續冒險 <span>➜</span></button>
+      </div>
+    </section>
+
+    <section id="shop-screen" class="screen shop-screen hidden" aria-labelledby="shop-title">
+      <div class="shop-banner"><span>✦ 冒險途中休息一下 ✦</span><h2 id="shop-title">星際魔法商店</h2><p>魔法師，挑選道具再出發吧！</p></div>
+      <div class="shop-status"><span>💜 體力 <b id="shop-hp">100</b> / 100</span><span>🪙 金幣 <b id="shop-coins">0</b></span><span>下一關：<b id="next-enemy-name">外星史萊姆</b></span></div>
+      <div class="shop-grid">
+        <article class="shop-item"><div class="item-art potion"></div><h3>回血藥水</h3><p>恢復 30 點體力</p><button class="buy-btn" data-item="potion" type="button">🪙 20 金幣　購買</button></article>
+        <article class="shop-item"><div class="item-art crystal"></div><h3>攻擊水晶</h3><p>接下來攻擊力 +8</p><button class="buy-btn" data-item="crystal" type="button">🪙 30 金幣　購買</button></article>
+        <article class="shop-item"><div class="item-art charm"></div><h3>復活符</h3><p>倒下時復活並恢復 35 HP</p><button class="buy-btn" data-item="charm" type="button">🪙 45 金幣　購買</button></article>
+      </div>
+      <p class="shop-message" id="shop-message" aria-live="polite">道具效果會保留到冒險結束。</p>
+      <button id="leave-shop-btn" class="primary-btn" type="button">前往下一關 <span>➜</span></button>
+    </section>
+
+    <section id="result-screen" class="screen result-screen hidden" aria-live="polite">
+      <div class="result-art"><div class="sprite mage result-mage"></div><div class="result-stars">✦　✧　✦</div></div>
+      <div class="result-copy"><span class="eyebrow">ADVENTURE REPORT</span><h2 id="result-title">試煉完成！</h2><p id="result-message"></p><div class="result-stats"><div><b id="final-correct">0 / 30</b><span>答對題數</span></div><div><b id="final-gold">0</b><span>剩餘金幣</span></div><div><b id="final-hp">0</b><span>剩餘 HP</span></div></div><button id="retry-btn" class="primary-btn" type="button">再挑戰一次 <span>↻</span></button></div>
+    </section>
+    <footer>題目取自 Unit 5: Knowing Business Customs &amp; Etiquette ・ 祝你闖關順利！</footer>
+  </main>
+  <script src="questions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
